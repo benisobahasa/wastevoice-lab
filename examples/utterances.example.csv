@@ -1,0 +1,7 @@
+audio_path,condition,language,speaker,reference
+baseline_001.wav,baseline,id,s1,Saya makan nasi goreng di pagi hari.
+baseline_002.wav,baseline,id,s1,Besok kita pergi ke pasar bersama.
+cloth_001.wav,cloth,id,s1,Saya makan nasi goreng di pagi hari.
+cloth_002.wav,cloth,id,s1,Besok kita pergi ke pasar bersama.
+coir_3cm_001.wav,coir_3cm,id,s1,Saya makan nasi goreng di pagi hari.
+coir_3cm_002.wav,coir_3cm,id,s1,Besok kita pergi ke pasar bersama.

@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+# recordings and results stay local unless you choose to publish them
+data/
+results/
+*.wav
+*.flac
+!tests/**/*.wav

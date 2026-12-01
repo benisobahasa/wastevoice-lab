@@ -1,0 +1,4 @@
+condition,material,thickness_cm,rir_path
+baseline,none,0,clap_baseline_1.wav
+cloth,old cloth,2,clap_cloth_1.wav
+coir_3cm,coconut fiber,3,clap_coir_3cm_1.wav
