@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wastevoice-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open benchmark toolkit: does acoustic treatment (e.g. waste-derived absorbers) change ASR accuracy, especially for Indonesian regional languages?"
 readme = "README.md"
 requires-python = ">=3.9"

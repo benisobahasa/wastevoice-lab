@@ -4,7 +4,7 @@ Open toolkit for one question: **does acoustic treatment of a recording space (e
 
 Material studies usually stop at absorption coefficients. ASR robustness benchmarks use simulated reverberation, mostly in English. This project connects the two with measured, physical recordings.
 
-> Status: **v0.1, early prototype.** It measures room decay and compares ASR error rates across conditions. It does not predict material performance and makes no claim yet that treatment improves WER; that is what the experiments are for.
+> Status: **v0.2, early prototype.** It measures room decay and compares ASR error rates across conditions. It does not predict material performance and makes no claim yet that treatment improves WER; that is what the experiments are for.
 
 ## Install
 
@@ -36,7 +36,17 @@ Prepare two CSV files (templates in `examples/`):
 wastevoice run --conditions conditions.csv --utterances utterances.csv --model small --out results
 ```
 
-Outputs in `results/`: `acoustics.csv`, `utterances_results.csv` and `summary.csv` (WER, CER, and delta WER versus the `baseline` condition, joined with RT60/DRR).
+Outputs in `results/`: `acoustics.csv`, `utterances_results.csv`, `summary.csv` (WER, CER, and delta WER versus the `baseline` condition, joined with RT60/DRR) and `comparisons.csv` (paired bootstrap confidence intervals, see below).
+
+## 3. Is the difference real? (paired bootstrap)
+
+`comparisons.csv` gives, for each condition and language, the change in WER versus the baseline with a 95% confidence interval. Utterances are paired by speaker + sentence, so each treated recording is compared with the same sentence said in the untreated booth. Negative delta means the treatment helped; if the interval contains 0, do not claim an effect. Pairs below 20 are flagged as anecdotal.
+
+You can also re-run the statistics on existing results without running ASR again:
+
+```bash
+wastevoice compare --utterances results/utterances_results.csv --baseline baseline --out comparisons.csv
+```
 
 Whisper language codes: Indonesian `id`, Javanese `jw`, Sundanese `su`. Zero-shot Whisper is weak on Javanese and Sundanese, so expect a high baseline WER; use the same model and normalization in every condition. Any ASR can be plugged in as a function `(audio_path, language) -> text` (see `src/wastevoice/asr.py`).
 
@@ -45,7 +55,7 @@ How to record the data: [docs/recording-protocol.md](docs/recording-protocol.md)
 ## Roadmap
 
 - [x] v0.1: RT60/DRR from impulse responses, WER/CER per condition, baseline deltas, CSV outputs
-- [ ] Confidence intervals (paired bootstrap) and significance tests for delta WER
+- [x] v0.2: paired bootstrap confidence intervals for delta WER (`comparisons.csv`, `wastevoice compare`)
 - [ ] Per-phoneme / per-consonant error analysis for Indonesian, Javanese, Sundanese
 - [ ] Plots: WER vs RT60, WER vs thickness
 - [ ] Software baselines for fairness: close-mic, dereverberation, noise-aware fine-tuned models

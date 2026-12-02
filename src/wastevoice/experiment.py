@@ -4,7 +4,7 @@ conditions.csv : condition, material, thickness_cm, rir_path   (rir_path optiona
 utterances.csv : audio_path, condition, language, speaker, reference
 
 Relative paths are resolved from the CSV's own folder.
-Outputs (in out_dir): acoustics.csv, utterances_results.csv, summary.csv
+Outputs (in out_dir): acoustics.csv, utterances_results.csv, summary.csv, comparisons.csv
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from typing import Dict, List, Optional
 from . import acoustics
 from .asr import Transcriber
 from .metrics import corpus_cer, corpus_wer
+from .stats import COMPARISON_FIELDS, compare_to_baseline
 
 
 def _read_csv(path: str) -> List[Dict[str, str]]:
@@ -41,6 +42,8 @@ def run(
     transcriber: Transcriber,
     out_dir: str = "results",
     baseline: str = "baseline",
+    n_boot: int = 10000,
+    seed: int = 0,
 ) -> str:
     os.makedirs(out_dir, exist_ok=True)
     cdir = os.path.dirname(os.path.abspath(conditions_csv))
@@ -85,6 +88,8 @@ def run(
             "material": ac.get(cond, {}).get("material", ""),
             "thickness_cm": ac.get(cond, {}).get("thickness_cm", ""),
         })
+    _write_csv(os.path.join(out_dir, "comparisons.csv"),
+               compare_to_baseline(utt_rows, baseline, n_boot, seed), COMPARISON_FIELDS)
     path = os.path.join(out_dir, "summary.csv")
     _write_csv(path, summary, ["condition", "language", "n_utterances", "wer", "cer",
                                "delta_wer_vs_baseline", "rt60_t20", "drr_db", "material", "thickness_cm"])

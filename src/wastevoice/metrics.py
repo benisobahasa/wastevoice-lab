@@ -33,3 +33,16 @@ def corpus_wer(refs: Sequence[str], hyps: Sequence[str]) -> float:
 def corpus_cer(refs: Sequence[str], hyps: Sequence[str]) -> float:
     r, h = _prep(refs, hyps)
     return float(jiwer.cer(r, h)) if r else float("nan")
+
+
+def word_errors(ref: str, hyp: str):
+    """Return (errors, n_reference_words) for one utterance, or None if the reference is empty.
+
+    errors = substitutions + deletions + insertions (after normalization).
+    """
+    r, h = normalize_text(ref), normalize_text(hyp)
+    if not r:
+        return None
+    out = jiwer.process_words(r, h)
+    errors = out.substitutions + out.deletions + out.insertions
+    return int(errors), int(out.substitutions + out.deletions + out.hits)

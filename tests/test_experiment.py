@@ -33,3 +33,4 @@ def test_run_end_to_end_with_fake_asr(tmp_path):
     assert float(rows["coir"]["wer"]) == 0.0
     assert float(rows["coir"]["delta_wer_vs_baseline"]) == -0.25
     assert float(rows["coir"]["rt60_t20"]) < float(rows["baseline"]["rt60_t20"])
+    assert (tmp_path / "out" / "comparisons.csv").exists()

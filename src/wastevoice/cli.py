@@ -28,7 +28,31 @@ def _cmd_run(args) -> int:
     from .experiment import run
 
     asr = whisper_transcriber(args.model, device=args.device)
-    print("summary written to", run(args.conditions, args.utterances, asr, args.out, args.baseline))
+    print("summary written to", run(args.conditions, args.utterances, asr, args.out, args.baseline,
+                                    args.n_boot, args.seed))
+    return 0
+
+
+def _cmd_compare(args) -> int:
+    import csv
+
+    from .stats import COMPARISON_FIELDS, compare_to_baseline
+
+    with open(args.utterances, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    res = compare_to_baseline(rows, args.baseline, args.n_boot, args.seed)
+    if not res:
+        print("No comparable pairs found (check the baseline name, speakers and reference texts).")
+        return 1
+    with open(args.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COMPARISON_FIELDS)
+        w.writeheader()
+        w.writerows(res)
+    for r in res:
+        flag = "significant" if r["ci_excludes_zero"] else "not significant"
+        print(f"{r['language'] or '-':>3} {r['condition']:<20} n={r['n_pairs']:<4} "
+              f"delta WER {r['delta']:+.3f} [{r['ci_low']:+.3f}, {r['ci_high']:+.3f}]  {flag}")
+    print("written to", args.out)
     return 0
 
 
@@ -49,7 +73,17 @@ def main(argv=None) -> int:
     e.add_argument("--device", default="cpu")
     e.add_argument("--baseline", default="baseline", help="name of the untreated condition")
     e.add_argument("--out", default="results")
+    e.add_argument("--n-boot", type=int, default=10000, help="bootstrap resamples for confidence intervals")
+    e.add_argument("--seed", type=int, default=0)
     e.set_defaults(func=_cmd_run)
+
+    c = sub.add_parser("compare", help="paired bootstrap of delta WER from an existing utterances_results.csv")
+    c.add_argument("--utterances", required=True, help="results/utterances_results.csv")
+    c.add_argument("--baseline", default="baseline")
+    c.add_argument("--out", default="comparisons.csv")
+    c.add_argument("--n-boot", type=int, default=10000)
+    c.add_argument("--seed", type=int, default=0)
+    c.set_defaults(func=_cmd_compare)
 
     args = p.parse_args(argv)
     return args.func(args)
